@@ -1,0 +1,216 @@
+openapi: 3.0.3
+info:
+  title: Service 3 API
+  version: 1.0.0
+  description: API za upravljanje dogodkov in novic v aeroklubu
+
+servers:
+  - url: http://localhost:3000
+    description: Lokalni razvojni strežnik
+
+paths:
+  /api/events:
+    get:
+      summary: Vrne vse dogodke
+      responses:
+        '200':
+          description: Seznam vseh dogodkov
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Event'
+              examples:
+                sample:
+                  value:
+                    - id: 64de1f1b2c9b1c0012345678
+                      title: Letalski dan
+                      description: Demonstracija akrobatskih letov
+                      date: 2025-08-20T10:00:00Z
+                      location: Letališče Ljubljana
+                      weatherForecast: Sončno
+    post:
+      summary: Ustvari nov dogodek
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Event'
+            examples:
+              sample:
+                value:
+                  title: Letalski tabor
+                  description: Teden letenja za začetnike
+                  date: 2025-09-10T08:00:00Z
+                  location: Letališče Maribor
+                  weatherForecast: Delno oblačno
+      responses:
+        '201':
+          description: Dogodek ustvarjen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+
+  /api/events/{id}:
+    put:
+      summary: Posodobi obstoječ dogodek
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+          required: true
+          description: ID dogodka
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Event'
+      responses:
+        '200':
+          description: Dogodek posodobljen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+        '404':
+          description: Dogodek ni najden
+    delete:
+      summary: Izbriše dogodek
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+          required: true
+          description: ID dogodka
+      responses:
+        '200':
+          description: Dogodek izbrisan
+        '404':
+          description: Dogodek ni najden
+
+  /api/news:
+    get:
+      summary: Vrne vse novice
+      responses:
+        '200':
+          description: Seznam vseh novic
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/News'
+              examples:
+                sample:
+                  value:
+                    - id: 64de2a1b2c9b1c0012345679
+                      title: Nov letalski rekord
+                      content: Pilot Janez Novak je postavil nov rekord.
+                      date: 2025-08-18T09:00:00Z
+    post:
+      summary: Ustvari novo novico
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/News'
+            examples:
+              sample:
+                value:
+                  title: Letalski tečaj
+                  content: Začetni tečaj letenja za vse člane
+                  date: 2025-09-01T08:00:00Z
+      responses:
+        '201':
+          description: Novica ustvarjena
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/News'
+
+  /api/news/{id}:
+    put:
+      summary: Posodobi obstoječo novico
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+          required: true
+          description: ID novice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/News'
+      responses:
+        '200':
+          description: Novica posodobljena
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/News'
+        '404':
+          description: Novica ni najdena
+    delete:
+      summary: Izbriše novico
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+          required: true
+          description: ID novice
+      responses:
+        '200':
+          description: Novica izbrisana
+        '404':
+          description: Novica ni najdena
+
+components:
+  schemas:
+    Event:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        date:
+          type: string
+          format: date-time
+        location:
+          type: string
+        weatherForecast:
+          type: string
+      required:
+        - title
+        - date
+        - location
+
+    News:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+        date:
+          type: string
+          format: date-time
+      required:
+        - title
+        - content
+        - date

@@ -1,0 +1,224 @@
+openapi: 3.0.3
+info:
+  title: Licenses API
+  description: API za upravljanje licenc – dodajanje, posodabljanje, brisanje, arhiviranje in bulk operacije.
+  version: "1.0.0"
+servers:
+  - url: http://localhost:4007
+    description: Lokalni razvojni strežnik
+paths:
+  /api/licenses:
+    get:
+      summary: Vrne vse ne-arhivirane licence
+      responses:
+        '200':
+          description: Seznam licenc
+          content:
+            application/json:
+              example:
+                - id: "64eb00123abc9001"
+                  licenseNumber: "LIC-001"
+                  licenseType: "A"
+                  archived: false
+                - id: "64eb00123abc9002"
+                  licenseNumber: "LIC-002"
+                  licenseType: "B"
+                  archived: false
+        '500':
+          description: Napaka strežnika
+          content:
+            application/json:
+              example:
+                error: "Internal server error"
+    post:
+      summary: Dodaj eno licenco
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              licenseNumber: "LIC-003"
+              licenseType: "C"
+      responses:
+        '201':
+          description: Licenca dodana
+          content:
+            application/json:
+              example:
+                id: "64eb00123abc9003"
+                licenseNumber: "LIC-003"
+                licenseType: "C"
+                archived: false
+        '400':
+          description: Napačni podatki
+          content:
+            application/json:
+              example:
+                error: "Bad request"
+  /api/licenses/bulk:
+    post:
+      summary: Dodaj več licenc hkrati
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              - licenseNumber: "LIC-004"
+                licenseType: "A"
+              - licenseNumber: "LIC-005"
+                licenseType: "B"
+      responses:
+        '201':
+          description: Licenca dodana
+          content:
+            application/json:
+              example:
+                message: "Bulk insert successful"
+        '400':
+          description: Napačni podatki
+          content:
+            application/json:
+              example:
+                error: "Bad request"
+  /api/licenses/{id}:
+    get:
+      summary: Vrne licenco po ID-ju
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Licenca
+          content:
+            application/json:
+              example:
+                id: "64eb00123abc9001"
+                licenseNumber: "LIC-001"
+                licenseType: "A"
+                archived: false
+        '404':
+          description: Licenca ni najdena
+          content:
+            application/json:
+              example:
+                error: "License not found"
+    put:
+      summary: Posodobi licenco
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              licenseType: "B"
+      responses:
+        '200':
+          description: Licenca posodobljena
+          content:
+            application/json:
+              example:
+                id: "64eb00123abc9001"
+                licenseNumber: "LIC-001"
+                licenseType: "B"
+                archived: false
+        '404':
+          description: Licenca ni najdena
+          content:
+            application/json:
+              example:
+                error: "License not found"
+        '400':
+          description: Napačni podatki
+          content:
+            application/json:
+              example:
+                error: "Bad request"
+  /api/licenses/{id}/update-type:
+    put:
+      summary: Posodobi tip licence
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              licenseType: "C"
+      responses:
+        '200':
+          description: Tip licence posodobljen
+          content:
+            application/json:
+              example:
+                id: "64eb00123abc9001"
+                licenseNumber: "LIC-001"
+                licenseType: "C"
+                archived: false
+        '400':
+          description: Napačni podatki
+          content:
+            application/json:
+              example:
+                error: "Missing licenseType in request body"
+        '404':
+          description: Licenca ni najdena
+          content:
+            application/json:
+              example:
+                error: "License not found"
+  /api/licenses/{id}/archive:
+    delete:
+      summary: Arhiviraj licenco
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Licenca arhivirana
+          content:
+            application/json:
+              example:
+                message: "License archived"
+        '404':
+          description: Licenca ni najdena
+          content:
+            application/json:
+              example:
+                error: "License not found"
+  /api/licenses/{id}:
+    delete:
+      summary: Izbriši licenco
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Licenca izbrisana
+          content:
+            application/json:
+              example:
+                message: "License deleted"
+        '404':
+          description: Licenca ni najdena
+          content:
+            application/json:
+              example:
+                error: "License not found"

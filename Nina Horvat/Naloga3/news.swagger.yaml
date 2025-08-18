@@ -1,0 +1,196 @@
+openapi: 3.0.0
+info:
+  title: Aeroklub API
+  version: 1.0.0
+  description: API za dogodke in novice aerokluba
+
+servers:
+  - url: http://localhost:3000
+
+paths:
+  /api/events:
+    get:
+      summary: Vrni vse dogodke
+      responses:
+        '200':
+          description: Seznam dogodkov
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Event'
+    post:
+      summary: Ustvari nov dogodek
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Event'
+      responses:
+        '201':
+          description: Dogodek ustvarjen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+
+  /api/events/{id}:
+    get:
+      summary: Vrni dogodek po ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Dogodek
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+    put:
+      summary: Posodobi dogodek po ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Event'
+      responses:
+        '200':
+          description: Posodobljen dogodek
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+    delete:
+      summary: Izbriši dogodek po ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Dogodek izbrisan
+
+  /api/news:
+    get:
+      summary: Vrni vse novice
+      responses:
+        '200':
+          description: Seznam novic
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/News'
+    post:
+      summary: Ustvari novo novico
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/News'
+      responses:
+        '201':
+          description: Novica ustvarjena
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/News'
+
+  /api/news/{id}:
+    get:
+      summary: Vrni novico po ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Novica
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/News'
+    put:
+      summary: Posodobi novico po ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/News'
+      responses:
+        '200':
+          description: Posodobljena novica
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/News'
+    delete:
+      summary: Izbriši novico po ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Novica izbrisana
+
+components:
+  schemas:
+    Event:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        date:
+          type: string
+          format: date
+        location:
+          type: string
+        weatherForecast:
+          type: string
+      required:
+        - title
+        - date
+    News:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        publishedAt:
+          type: string
+          format: date-time
+      required:
+        - title
+        - content

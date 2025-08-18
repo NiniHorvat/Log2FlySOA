@@ -1,0 +1,250 @@
+openapi: 3.0.3
+info:
+  title: Flights API
+  description: API za upravljanje s poleti – dodajanje, posodabljanje, brisanje, statusi in bulk operacije.
+  version: "1.0.0"
+servers:
+  - url: http://localhost:3000
+    description: Lokalni razvojni strežnik
+paths:
+  /api/flights:
+    get:
+      summary: Vrne vse polete
+      description: Lahko filtriraš po statusu ali datumu.
+      parameters:
+        - name: status
+          in: query
+          description: Status poleta (scheduled, completed, canceled)
+          required: false
+          schema:
+            type: string
+        - name: date
+          in: query
+          description: Filter po datumu (YYYY-MM-DD)
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Seznam vseh poletov
+          content:
+            application/json:
+              example:
+                - id: "64eaa1234abc5678"
+                  flightNumber: "AB123"
+                  status: "scheduled"
+                  date: "2025-08-18T10:00:00Z"
+                  pilot: "Janez Novak"
+        '500':
+          description: Napaka strežnika
+          content:
+            application/json:
+              example:
+                message: "Internal server error"
+    post:
+      summary: Dodaj en polet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              flightNumber: "CD456"
+              status: "scheduled"
+              date: "2025-08-19T14:00:00Z"
+              pilot: "Ana Kranjc"
+      responses:
+        '201':
+          description: Polet uspešno dodan
+          content:
+            application/json:
+              example:
+                id: "64eaa1234abc5679"
+                flightNumber: "CD456"
+                status: "scheduled"
+                date: "2025-08-19T14:00:00Z"
+                pilot: "Ana Kranjc"
+        '400':
+          description: Napačni podatki
+          content:
+            application/json:
+              example:
+                message: "Bad request"
+  /api/flights/bulk:
+    post:
+      summary: Dodaj več poletov hkrati
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              - flightNumber: "EF789"
+                status: "scheduled"
+                date: "2025-08-20T10:00:00Z"
+                pilot: "Miha K."
+              - flightNumber: "GH012"
+                status: "scheduled"
+                date: "2025-08-21T11:00:00Z"
+                pilot: "Tina L."
+      responses:
+        '201':
+          description: Poleti uspešno dodani
+          content:
+            application/json:
+              example:
+                - id: "64eaa1234abc5680"
+                  flightNumber: "EF789"
+                  status: "scheduled"
+                  date: "2025-08-20T10:00:00Z"
+                  pilot: "Miha K."
+                - id: "64eaa1234abc5681"
+                  flightNumber: "GH012"
+                  status: "scheduled"
+                  date: "2025-08-21T11:00:00Z"
+                  pilot: "Tina L."
+  /api/flights/{id}:
+    get:
+      summary: Vrne polet po ID-ju
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Polet
+          content:
+            application/json:
+              example:
+                id: "64eaa1234abc5678"
+                flightNumber: "AB123"
+                status: "scheduled"
+                date: "2025-08-18T10:00:00Z"
+                pilot: "Janez Novak"
+        '404':
+          description: Polet ni najden
+          content:
+            application/json:
+              example:
+                message: "Flight not found"
+    put:
+      summary: Posodobi cel polet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              flightNumber: "AB123"
+              status: "completed"
+              date: "2025-08-18T10:00:00Z"
+              pilot: "Janez Novak"
+      responses:
+        '200':
+          description: Polet posodobljen
+          content:
+            application/json:
+              example:
+                id: "64eaa1234abc5678"
+                flightNumber: "AB123"
+                status: "completed"
+                date: "2025-08-18T10:00:00Z"
+                pilot: "Janez Novak"
+        '404':
+          description: Polet ni najden
+          content:
+            application/json:
+              example:
+                message: "Flight not found"
+        '400':
+          description: Napačni podatki
+          content:
+            application/json:
+              example:
+                message: "Bad request"
+    delete:
+      summary: Izbriši polet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Polet izbrisan
+          content:
+            application/json:
+              example:
+                message: "Flight deleted"
+        '404':
+          description: Polet ni najden
+          content:
+            application/json:
+              example:
+                message: "Flight not found"
+  /api/flights/{id}/status:
+    put:
+      summary: Posodobi status poleta
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              status: "canceled"
+      responses:
+        '200':
+          description: Status posodobljen
+          content:
+            application/json:
+              example:
+                id: "64eaa1234abc5678"
+                status: "canceled"
+        '400':
+          description: Napačni podatki
+          content:
+            application/json:
+              example:
+                message: "Status is required"
+        '404':
+          description: Polet ni najden
+          content:
+            application/json:
+              example:
+                message: "Flight not found"
+  /api/flights/reset-status/{id}:
+    delete:
+      summary: Resetira status poleta na 'scheduled'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Status resetiran
+          content:
+            application/json:
+              example:
+                message: "Flight status reset to scheduled"
+                flight:
+                  id: "64eaa1234abc5678"
+                  status: "scheduled"
+        '404':
+          description: Polet ni najden
+          content:
+            application/json:
+              example:
+                message: "Flight not found"

@@ -1,0 +1,213 @@
+openapi: 3.0.3
+info:
+  title: License Service API
+  version: 1.0.0
+  description: API za upravljanje pilotovih licenc
+
+servers:
+  - url: http://localhost:4007
+    description: Local server
+
+paths:
+  /api/licenses:
+    get:
+      summary: Pridobi vse licence, ki niso arhivirane
+      responses:
+        '200':
+          description: Seznam licenc
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/License'
+    post:
+      summary: Ustvari novo licenco
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LicenseInput'
+      responses:
+        '201':
+          description: Licenca ustvarjena
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/License'
+
+  /api/licenses/bulk:
+    post:
+      summary: Ustvari več licenc hkrati
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/LicenseInput'
+      responses:
+        '201':
+          description: Več licenc uspešno ustvarjenih
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+
+  /api/licenses/{id}:
+    get:
+      summary: Pridobi licenco po ID-ju
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Licenca
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/License'
+        '404':
+          description: Licenca ni najdena
+    put:
+      summary: Posodobi licenco
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LicenseInput'
+      responses:
+        '200':
+          description: Licenca posodobljena
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/License'
+        '404':
+          description: Licenca ni najdena
+    delete:
+      summary: Izbriši licenco
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Licenca izbrisana
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        '404':
+          description: Licenca ni najdena
+
+  /api/licenses/archive/{id}:
+    delete:
+      summary: Arhiviraj licenco
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Licenca arhivirana
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        '404':
+          description: Licenca ni najdena
+
+  /api/licenses/{id}/update-type:
+    put:
+      summary: Posodobi tip licence
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                licenseType:
+                  type: string
+                  example: PPL
+      responses:
+        '200':
+          description: Tip licence posodobljen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/License'
+        '404':
+          description: Licenca ni najdena
+
+components:
+  schemas:
+    License:
+      type: object
+      properties:
+        _id:
+          type: string
+        pilotId:
+          type: string
+        licenseType:
+          type: string
+        validUntil:
+          type: string
+          format: date
+        archived:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    LicenseInput:
+      type: object
+      properties:
+        pilotId:
+          type: string
+        licenseType:
+          type: string
+        validUntil:
+          type: string
+          format: date
+        archived:
+          type: boolean
+      required:
+        - pilotId
+        - licenseType
+        - validUntil

@@ -1,0 +1,225 @@
+openapi: 3.0.3
+info:
+  title: Dnevnik poletov API
+  version: 1.0.0
+  description: API za upravljanje dnevnika poletov
+
+servers:
+  - url: http://localhost:4001
+
+paths:
+  /api/flights:
+    get:
+      summary: Vrne vse polete (možno filtriranje po statusu in datumu)
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+          description: Filtriranje po statusu poleta
+        - in: query
+          name: date
+          schema:
+            type: string
+            format: date
+          description: Filtriranje po datumu poleta
+      responses:
+        '200':
+          description: Seznam vseh poletov
+          content:
+            application/json:
+              example:
+                - _id: 64e1f2a1e3b2c0d1f2345678
+                  date: "2025-08-18T00:00:00.000Z"
+                  takeoffTime: "14:30"
+                  landingTime: "16:00"
+                  airplane: "Boeing 737"
+                  passengers: 120
+                  airport: "Ljubljana"
+                  purpose: "Komercialni"
+                  status: "scheduled"
+                  createdAt: "2025-08-10T12:00:00.000Z"
+                  updatedAt: "2025-08-10T12:00:00.000Z"
+
+    post:
+      summary: Doda en polet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Flight'
+            example:
+              date: "2025-08-18"
+              takeoffTime: "14:30"
+              landingTime: "16:00"
+              airplane: "Boeing 737"
+              passengers: 120
+              airport: "Ljubljana"
+              purpose: "Komercialni"
+      responses:
+        '201':
+          description: Polet uspešno dodan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Flight'
+        '400':
+          description: Napaka pri dodajanju poleta
+
+  /api/flights/bulk:
+    post:
+      summary: Doda več poletov hkrati
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Flight'
+            example:
+              - date: "2025-08-18"
+                takeoffTime: "14:30"
+                landingTime: "16:00"
+                airplane: "Boeing 737"
+                passengers: 120
+                airport: "Ljubljana"
+                purpose: "Komercialni"
+      responses:
+        '201':
+          description: Poleti uspešno dodani
+        '400':
+          description: Napaka pri dodajanju poletov
+
+  /api/flights/{id}:
+    get:
+      summary: Vrne polet po ID-ju
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Podatki poleta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Flight'
+        '404':
+          description: Polet ni najden
+    put:
+      summary: Posodobi cel polet
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Flight'
+      responses:
+        '200':
+          description: Polet posodobljen
+        '404':
+          description: Polet ni najden
+        '400':
+          description: Napaka pri posodabljanju
+    delete:
+      summary: Izbriše polet
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Polet izbrisan
+        '404':
+          description: Polet ni najden
+
+  /api/flights/{id}/status:
+    put:
+      summary: Posodobi status poleta
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+            example:
+              status: "completed"
+      responses:
+        '200':
+          description: Status posodobljen
+        '404':
+          description: Polet ni najden
+        '400':
+          description: Status je zahtevan
+
+  /api/flights/reset-status/{id}:
+    delete:
+      summary: Resetira status poleta na "scheduled"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Status resetiran
+        '404':
+          description: Polet ni najden
+
+components:
+  schemas:
+    Flight:
+      type: object
+      required:
+        - date
+        - takeoffTime
+        - landingTime
+        - airplane
+        - passengers
+        - airport
+        - purpose
+      properties:
+        date:
+          type: string
+          format: date
+        takeoffTime:
+          type: string
+          example: "14:30"
+        landingTime:
+          type: string
+          example: "16:00"
+        airplane:
+          type: string
+        passengers:
+          type: integer
+        airport:
+          type: string
+        purpose:
+          type: string
+        status:
+          type: string
+          default: "scheduled"
