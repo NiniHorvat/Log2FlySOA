@@ -1,0 +1,159 @@
+openapi: 3.0.0
+info:
+  title: AeroKlub API
+  version: 1.0.0
+  description: >
+    OpenAPI dokumentacija za 3 mikro storitve: Flights, Licenses in Events/News.
+    Vsebuje 24 endpointov s CRUD operacijami in definicijami podatkovnih tipov.
+
+servers:
+  - url: http://localhost:3000
+    description: Lokalni strežnik (storitev 1 in 3)
+  - url: http://localhost:4007
+    description: Lokalni strežnik (storitev 2 - licenses)
+
+paths:
+  # Service 1 (Flights)
+  /api/flights:
+    $ref: "./services/service1.yaml#/paths/~1api~1flights"
+  /api/flights/bulk:
+    $ref: "./services/service1.yaml#/paths/~1api~1flights~1bulk"
+  /api/flights/{id}:
+    $ref: "./services/service1.yaml#/paths/~1api~1flights~1{id}"
+  /api/flights/{id}/status:
+    $ref: "./services/service1.yaml#/paths/~1api~1flights~1{id}~1status"
+  /api/flights/reset-status/{id}:
+    $ref: "./services/service1.yaml#/paths/~1api~1flights~1reset-status~1{id}"
+
+  # Service 2 (Licenses)
+  /api/licenses:
+    $ref: "./services/service2.yaml#/paths/~1api~1licenses"
+  /api/licenses/bulk:
+    $ref: "./services/service2.yaml#/paths/~1api~1licenses~1bulk"
+  /api/licenses/{id}:
+    $ref: "./services/service2.yaml#/paths/~1api~1licenses~1{id}"
+  /api/licenses/{id}/update-type:
+    $ref: "./services/service2.yaml#/paths/~1api~1licenses~1{id}~1update-type"
+  /api/licenses/archive/{id}:
+    $ref: "./services/service2.yaml#/paths/~1api~1licenses~1archive~1{id}"
+
+  # Service 3 (Events & News)
+  /api/events:
+    $ref: "./services/service3.yaml#/paths/~1api~1events"
+  /api/events/{id}:
+    $ref: "./services/service3.yaml#/paths/~1api~1events~1{id}"
+  /api/news:
+    $ref: "./services/service3.yaml#/paths/~1api~1news"
+  /api/news/{id}:
+    $ref: "./services/service3.yaml#/paths/~1api~1news~1{id}"
+
+components:
+  schemas:
+    Flight:
+      type: object
+      properties:
+        id:
+          type: string
+        flightNumber:
+          type: string
+        date:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [scheduled, delayed, cancelled, completed]
+    FlightInput:
+      type: object
+      required: [flightNumber, date, status]
+      properties:
+        flightNumber:
+          type: string
+        date:
+          type: string
+          format: date-time
+        status:
+          type: string
+
+    License:
+      type: object
+      properties:
+        id:
+          type: string
+        licenseType:
+          type: string
+        issuedDate:
+          type: string
+          format: date-time
+        expiryDate:
+          type: string
+          format: date-time
+        archived:
+          type: boolean
+    LicenseInput:
+      type: object
+      required: [licenseType, issuedDate, expiryDate]
+      properties:
+        licenseType:
+          type: string
+        issuedDate:
+          type: string
+          format: date-time
+        expiryDate:
+          type: string
+          format: date-time
+
+    Event:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        date:
+          type: string
+          format: date-time
+        location:
+          type: string
+        weatherForecast:
+          type: string
+    EventInput:
+      type: object
+      required: [title, date, location]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        date:
+          type: string
+          format: date-time
+        location:
+          type: string
+        weatherForecast:
+          type: string
+
+    News:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+        date:
+          type: string
+          format: date-time
+    NewsInput:
+      type: object
+      required: [title, content]
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        date:
+          type: string
+          format: date-time

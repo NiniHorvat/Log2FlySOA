@@ -1,0 +1,22 @@
+
+services:
+  mongo:
+    image: mongo:6
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  license-service:
+    build: .
+    ports:
+      - "4007:4007"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/dnevnik_pilotov
+      - PORT=4007
+    depends_on:
+      - mongo
+
+volumes:
+  mongo-data:

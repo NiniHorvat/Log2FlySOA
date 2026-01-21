@@ -1,0 +1,26 @@
+
+
+services:
+  flights-service:
+    build: .
+    ports:
+      - "4001:4001"
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017/flightsdb
+    depends_on:
+      - mongo
+    networks:
+      - flights-net
+
+  mongo:
+    image: mongo:6.0.5
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - flights-net
+
+volumes:
+  mongo-data:
+
+networks:
+  flights-net:
